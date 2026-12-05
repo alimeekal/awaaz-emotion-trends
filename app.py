@@ -1,11 +1,6 @@
 import streamlit as st, pandas as pd, numpy as np, torch, torch.nn as nn, altair as alt
 from transformers import AutoTokenizer, AutoModel
-
 import time
-# right before: tok, enc, clf, mu, sd, classes = load_all()
-t0 = time.perf_counter()
-# right after: bar.empty()
-st.caption(f'Processed {len(df)} clips in {time.perf_counter()-t0:.1f} s')
 
 ENC = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 st.set_page_config(page_title='Podcast Emotion Trends', layout='wide')
@@ -41,10 +36,12 @@ if up:
         st.stop()
     df = df.sort_values('start_s').reset_index(drop=True)
     df['transcript'] = df['transcript'].fillna('').astype(str)
+    t0 = time.perf_counter()
     tok, enc, clf, mu, sd, classes = load_all()
     bar = st.progress(0.0, text='Predicting emotions...')
     df['predicted_emotion'] = predict(df['transcript'].tolist(), tok, enc, clf, mu, sd, classes, bar)
     bar.empty()
+    st.caption(f'Processed {len(df)} clips in {time.perf_counter()-t0:.1f} s')
     df['minute'] = df['start_s'] / 60
     df['bin_min'] = (df['start_s'] // 300 * 5).astype(int)
 
