@@ -1,6 +1,12 @@
 import streamlit as st, pandas as pd, numpy as np, torch, torch.nn as nn, altair as alt
 from transformers import AutoTokenizer, AutoModel
 
+import time
+# right before: tok, enc, clf, mu, sd, classes = load_all()
+t0 = time.perf_counter()
+# right after: bar.empty()
+st.caption(f'Processed {len(df)} clips in {time.perf_counter()-t0:.1f} s')
+
 ENC = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 st.set_page_config(page_title='Podcast Emotion Trends', layout='wide')
 st.title('Podcast Emotion Trends')
