@@ -9,7 +9,7 @@ st.title('Podcast Emotion Trends')
 def load_all():
     tok = AutoTokenizer.from_pretrained(ENC)
     enc = AutoModel.from_pretrained(ENC).eval()
-    ck = torch.load('emotion_model_minilm.pt', map_location='cpu')
+    ck = torch.load('emotion_model_minilm.pt', map_location='cpu', weights_only=False)
     clf = nn.Sequential(nn.Linear(384, 512), nn.ReLU(), nn.Dropout(0.3), nn.Linear(512, 12))
     clf.load_state_dict(ck['state']); clf.eval()
     return tok, enc, clf, ck['mu'], ck['sd'], ck['classes']
@@ -22,7 +22,7 @@ def predict(texts, tok, enc, clf, mu, sd, classes, bar, bs=32):
             b = tok([texts[j] for j in idx], padding=True, truncation=True, max_length=128, return_tensors='pt')
             h = enc(**b).last_hidden_state; m = b['attention_mask'].unsqueeze(-1).float()
             e = (h * m).sum(1) / m.sum(1)
-            out[idx] = clf((e - mu) / sd).argmax(1).numpy()
+            out[idx] = clf((e - torch.as_tensor(mu)) / torch.as_tensor(sd)).argmax(1).numpy()
             bar.progress(min(1.0, (i + bs) / len(texts)))
     return [classes[k] for k in out]
 
